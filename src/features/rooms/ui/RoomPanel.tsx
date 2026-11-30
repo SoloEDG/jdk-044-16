@@ -48,6 +48,10 @@ export function RoomPanel({
           <i className="wall-line" />
           隔断 / 遮挡
         </span>
+        <span>
+          <i className="probe-legend" />
+          探针取样点（S 短 / L 长，紫圈为混合段）
+        </span>
         <small>点击地面移动，双击近处物件尝试拾取</small>
       </div>
     </section>

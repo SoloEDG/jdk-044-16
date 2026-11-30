@@ -4,6 +4,37 @@ export interface Point {
 }
 export type Material = "plaster" | "curtain" | "glass" | "wood";
 export type ItemKind = "radio" | "clock" | "toy" | "jar";
+export type ProbeMode = "short" | "long";
+export interface ProbeContributor {
+  sourceId: string;
+  kind: ItemKind;
+  energy: number;
+}
+export interface ProbeBandObservation {
+  band: number;
+  present: boolean;
+  energy: number;
+  mixed: boolean;
+  labelKinds: ItemKind[];
+  contributors: ProbeContributor[];
+  sampleId: string;
+  replaced: boolean;
+}
+export interface ProbeSample {
+  id: string;
+  time: number;
+  mode: ProbeMode;
+  center: number;
+  bands: number[];
+  position: Point;
+  observations: ProbeBandObservation[];
+}
+export interface ProbeState {
+  chargesTotal: number;
+  chargesUsed: number;
+  samples: ProbeSample[];
+  retained: ProbeBandObservation[];
+}
 export interface Wall {
   id: string;
   a: Point;
@@ -48,7 +79,7 @@ export interface Challenge {
 }
 export interface SearchEvent {
   id: string;
-  type: "move" | "turn" | "sound" | "found" | "hint";
+  type: "move" | "turn" | "sound" | "found" | "hint" | "probe";
   time: number;
   position: Point;
   heading: number;
@@ -63,6 +94,7 @@ export interface SearchSession {
   events: SearchEvent[];
   foundIds: string[];
   status: "active" | "won" | "timeout" | "abandoned";
+  probe?: ProbeState;
 }
 export interface GameDocument {
   version: 1;

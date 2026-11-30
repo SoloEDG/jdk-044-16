@@ -1,0 +1,362 @@
+/* 定量取样探针 —— 沿用全局设计语言（米纸底 / 细线 / 锈红强调） */
+.probe-card .card-heading h2 {
+  font-size: 13px;
+}
+.probe-battery {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font: 10px 'DM Mono', monospace;
+  color: var(--rust);
+}
+.probe-battery i {
+  width: 7px;
+  height: 13px;
+  border-radius: 1px;
+  border: 1px solid #b9bbb2;
+  background: #e6e6dd;
+}
+.probe-battery i.charged {
+  background: var(--rust);
+  border-color: var(--rust);
+}
+.probe-battery i.spent {
+  background: transparent;
+}
+.probe-battery b {
+  margin-left: 3px;
+}
+.probe-intro {
+  margin-top: -4px;
+}
+.probe-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+.probe-mode-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 8px;
+  align-items: flex-start;
+}
+.probe-mode-btn b {
+  font-size: 10px;
+  font-weight: 600;
+}
+.probe-mode-btn small {
+  font-size: 7px;
+  color: var(--muted);
+}
+.probe-mode-btn.active {
+  border-color: var(--rust);
+  background: #f4e7df;
+}
+.probe-band-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 9px;
+}
+.probe-band-picker > div {
+  display: flex;
+  gap: 4px;
+}
+.band-chip {
+  flex: 1;
+  padding: 5px 0;
+  font: 8px 'DM Mono', monospace;
+  background: #efeee7;
+}
+.band-chip.in-window {
+  border-color: #c3a98f;
+  color: #8a5a3c;
+}
+.band-chip.selected {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #f6f4eb;
+}
+.probe-capture {
+  width: 100%;
+  font-size: 9px;
+  padding: 9px 8px;
+  background: var(--rust);
+  border-color: var(--rust);
+  color: #fbf6ef;
+}
+.probe-capture:hover:not(:disabled) {
+  background: #a8562f;
+  border-color: #a8562f;
+}
+.probe-subhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 12px 0 7px;
+  font-size: 9px;
+  font-weight: 600;
+}
+.probe-subhead small {
+  font: 7px 'DM Mono', monospace;
+  color: var(--muted);
+  font-weight: 400;
+}
+.probe-empty {
+  margin-top: 0;
+}
+.band-track {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  align-items: end;
+  border-top: 1px solid #e5e5dc;
+  padding-top: 8px;
+}
+.band-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  height: 62px;
+  justify-content: flex-end;
+}
+.band-cell span {
+  font-size: 7px;
+  color: #8b8c83;
+}
+.band-cell small {
+  font-size: 6px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.band-bar {
+  width: 100%;
+  max-width: 22px;
+  min-height: 4px;
+  border-radius: 2px 2px 0 0;
+}
+.band-bar.unknown {
+  background: repeating-linear-gradient(
+    -45deg,
+    #e3e3da,
+    #e3e3da 2px,
+    #efeee7 2px,
+    #efeee7 4px
+  );
+}
+.band-bar.empty {
+  background: #d2d3ca;
+}
+.band-bar.hit {
+  background: #83a9a0;
+}
+.band-bar.mixed {
+  background: #b5789f;
+}
+.probe-ambiguity {
+  margin: 8px 0 0;
+  padding: 7px 8px;
+  border: 1px solid #d3b2c5;
+  background: #f6ecf2;
+  border-radius: 3px;
+  font-size: 8px;
+  line-height: 1.6;
+  color: #7c4c68;
+}
+.probe-overwrite {
+  margin-top: 6px;
+  color: #9a7a4e;
+}
+.probe-labels,
+.probe-plan {
+  border-top: 1px solid #e5e5dc;
+  margin-top: 4px;
+}
+.label-row {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  gap: 2px 7px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #eeeee7;
+}
+.label-row .label-verdict {
+  grid-row: span 2;
+  font: 8px 'DM Mono', monospace;
+  text-align: center;
+  padding: 4px 0;
+  border-radius: 2px;
+  background: #ecece3;
+  color: #777a72;
+}
+.label-row b {
+  font-size: 9px;
+  font-weight: 600;
+}
+.label-row small {
+  font-size: 7px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.label-row.verdict-excluded {
+  opacity: 0.62;
+}
+.label-row.verdict-excluded .label-verdict {
+  background: #e3e3da;
+  color: #8b8c83;
+  text-decoration: line-through;
+}
+.label-row.verdict-excluded b {
+  text-decoration: line-through;
+}
+.label-row.verdict-identified .label-verdict {
+  background: #dde8dd;
+  color: #55755a;
+}
+.label-row.verdict-identified b {
+  color: #4f6b52;
+}
+.label-row.verdict-missing .label-verdict,
+.label-row.verdict-possible .label-verdict {
+  background: #f3e8db;
+  color: #9a6a44;
+}
+.plan-row {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 2px 7px;
+  padding: 6px 0;
+  border-bottom: 1px solid #eeeee7;
+}
+.plan-row b {
+  font-size: 8px;
+  font-weight: 600;
+}
+.plan-row div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.plan-row small {
+  font-size: 7px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* 结算核对面板 */
+.probe-verdict {
+  border-top: 1px solid #e5e5dc;
+  margin-top: 10px;
+  padding-top: 4px;
+}
+.verdict-band-track {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 9px;
+}
+.verdict-band {
+  display: grid;
+  grid-template-columns: 26px 10px 1fr;
+  gap: 7px;
+  align-items: center;
+  font-size: 8px;
+}
+.verdict-band span {
+  font-size: 8px;
+  color: #8b8c83;
+}
+.verdict-band i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.verdict-band i.unknown {
+  background: #d8d8ce;
+}
+.verdict-band i.empty {
+  background: #c2c3ba;
+  border: 1px solid #a9aba2;
+}
+.verdict-band i.hit {
+  background: #83a9a0;
+}
+.verdict-band i.mixed {
+  background: #b5789f;
+}
+.verdict-band small {
+  font-size: 7px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.verdict-banner {
+  border-radius: 3px;
+  padding: 8px 9px;
+  margin-bottom: 8px;
+  border: 1px solid var(--rule);
+}
+.verdict-banner b {
+  display: block;
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+.verdict-banner p {
+  font-size: 8px;
+  line-height: 1.65;
+  color: #5c625d;
+}
+.verdict-banner.status-identified {
+  background: #eef4ed;
+  border-color: #bcd0bb;
+}
+.verdict-banner.status-identified b {
+  color: #55755a;
+}
+.verdict-banner.status-ambiguous {
+  background: #f6ecf2;
+  border-color: #d3b2c5;
+}
+.verdict-banner.status-ambiguous b {
+  color: #7c4c68;
+}
+.verdict-banner.status-insufficient {
+  background: #f4eee5;
+  border-color: #d8c4a6;
+}
+.verdict-banner.status-insufficient b {
+  color: #8a6a41;
+}
+.verdict-banner.status-contradiction {
+  background: #f3e4e0;
+  border-color: #d5aca2;
+}
+.verdict-banner.status-contradiction b {
+  color: #91503f;
+}
+.verdict-labels .label-row {
+  grid-template-columns: 1fr;
+  gap: 2px;
+}
+.verdict-note {
+  margin-top: 8px;
+}
+.probe-events .probe-dot {
+  background: #83a9a0 !important;
+}
+.probe-legend {
+  width: 9px !important;
+  height: 9px !important;
+  border-radius: 50% !important;
+  border: 1px dashed #8fb8b2;
+  background: transparent !important;
+}
+@media (max-width: 1050px) {
+  .probe-card {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,10 +1,13 @@
-import type { SearchSession } from "../../../shared/types";
+import type { Room, SearchSession } from "../../../shared/types";
 import { measureRoute } from "../lib/routeMetrics";
+import { ProbeVerdictPanel } from "../../probe";
 export function ReviewPanel({
   session,
+  room,
   onReplay,
 }: {
   session: SearchSession | null;
+  room: Room;
   onReplay: () => void;
 }) {
   if (!session)
@@ -20,6 +23,7 @@ export function ReviewPanel({
       </section>
     );
   const sounds = session.events.filter((e) => e.type === "sound");
+  const probeEvents = session.events.filter((e) => e.type === "probe");
   const metrics = measureRoute(session);
   return (
     <section className="card review-card">
@@ -55,6 +59,18 @@ export function ReviewPanel({
           </div>
         ))}
       </div>
+      {probeEvents.length > 0 && (
+        <div className="sound-events probe-events">
+          {probeEvents.slice(-3).map((e) => (
+            <div key={e.id}>
+              <span className="mono">{e.time.toFixed(1)}s</span>
+              <i className="probe-dot" />
+              {e.detail}
+            </div>
+          ))}
+        </div>
+      )}
+      <ProbeVerdictPanel probe={session.probe} room={room} />
     </section>
   );
 }

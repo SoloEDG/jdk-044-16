@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { Room, SearchEvent, SearchSession } from "../shared/types";
+import type {
+  ProbeMode,
+  Room,
+  SearchEvent,
+  SearchSession,
+} from "../shared/types";
 import { createGameDocument } from "../shared/defaults";
 import { loadDocument, saveDocument } from "../shared/persistence";
 import {
@@ -21,6 +26,12 @@ import {
   challengeResult,
 } from "../features/targets";
 import { ReviewPanel, roomAt } from "../features/review";
+import {
+  ProbePanel,
+  captureSample,
+  chargesLeft,
+  createProbeState,
+} from "../features/probe";
 const initial = createGameDocument();
 export function App() {
   const [doc, setDoc] = useState(() => loadDocument(initial));
@@ -106,13 +117,38 @@ export function App() {
       heading: 0,
       sources: room.sources.map((s) => ({ ...s, found: false })),
     });
-    setSession(startSession(challenge));
+    setSession({ ...startSession(challenge), probe: createProbeState() });
     setReplayTime(null);
     setAudioOn(true);
   }
   function hear() {
     audio.start();
     setAudioOn(true);
+  }
+  function capture(mode: ProbeMode, center: number) {
+    if (!session || session.status !== "active" || !session.probe) return;
+    if (chargesLeft(session.probe) <= 0) return;
+    audio.start();
+    audio.playProbe(mode, center);
+    const time = (Date.now() - session.startedAt) / 1000;
+    const { state: nextProbe, sample } = captureSample(
+      room,
+      session.probe,
+      mode,
+      center,
+      time,
+    );
+    const mixed = sample.observations.filter((o) => o.mixed).length;
+    const empty = sample.observations.filter((o) => !o.present).length;
+    const overwritten = sample.observations.filter((o) => o.replaced).length;
+    const detail =
+      `${mode === "short" ? "短" : "长"}采样覆盖 B${sample.bands.join("、B")}` +
+      (mixed ? `，其中 ${mixed} 段为多声源混合` : "") +
+      (empty ? `，${empty} 段未检出信号` : "") +
+      (overwritten ? `，覆盖旧样本 ${overwritten} 段` : "");
+    setSession(
+      appendEvent({ ...session, probe: nextProbe }, "probe", room, detail),
+    );
   }
   function door() {
     const next = toggleDoor(room, "door-1");
@@ -235,6 +271,7 @@ export function App() {
             />
             <ReviewPanel
               session={session?.status !== "active" ? session : null}
+              room={room}
               onReplay={replay}
             />
           </aside>
@@ -300,6 +337,11 @@ export function App() {
                 audio.start();
                 setAudioOn(true);
               }}
+            />
+            <ProbePanel
+              session={playing ? session : null}
+              onCapture={capture}
+              disabled={!playing}
             />
             <section className="card room-notes">
               <div className="eyebrow">空间记录</div>

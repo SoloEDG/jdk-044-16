@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
-import type { Room } from "../../../shared/types";
+import type { ProbeMode, Room } from "../../../shared/types";
 import { listenAt } from "../../rooms";
+import { sweepForWindow } from "../../probe/lib/sweep";
 import { sourceIsAudible, toneForSource } from "../lib/oscillator";
 export function useAudioEngine(
   room: Room,
@@ -61,11 +62,30 @@ export function useAudioEngine(
     );
     return stop;
   }, [enabled, room, tick, stop]);
+  const playProbe = useCallback((mode: ProbeMode, center: number) => {
+    const c = ctx.current;
+    if (!c) return 0;
+    const { data, duration } = sweepForWindow(mode, center, c.sampleRate);
+    const buffer = c.createBuffer(1, data.length, c.sampleRate);
+    buffer.getChannelData(0).set(data);
+    const src = c.createBufferSource(),
+      g = c.createGain();
+    g.gain.value = 0.9;
+    src.buffer = buffer;
+    src.connect(g).connect(c.destination);
+    src.start();
+    src.onended = () => {
+      src.disconnect();
+      g.disconnect();
+    };
+    return duration;
+  }, []);
   return {
     start: () => {
       ctx.current ??= new AudioContext();
       void ctx.current.resume();
     },
+    playProbe,
     stop,
   };
 }

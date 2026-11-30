@@ -103,6 +103,36 @@ export function RoomCanvas({
         ctx.stroke();
       }
     }
+    if (session?.probe) {
+      for (const sample of session.probe.samples) {
+        const mixed = sample.observations.some((o) => o.mixed);
+        const empty = sample.observations.every((o) => !o.present);
+        ctx.beginPath();
+        ctx.arc(
+          sample.position.x * z,
+          sample.position.y * z,
+          7 * z,
+          0,
+          Math.PI * 2,
+        );
+        ctx.strokeStyle = empty
+          ? "#7d8279"
+          : mixed
+            ? "#c98ab4"
+            : "#8fb8b2";
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([3 * z, 2 * z]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = mixed ? "#c98ab4" : "#8fb8b2";
+        ctx.font = `${7 * z}px 'DM Mono', monospace`;
+        ctx.fillText(
+          sample.mode === "short" ? "S" : "L",
+          sample.position.x * z - 2.4 * z,
+          sample.position.y * z + 2.4 * z,
+        );
+      }
+    }
   }, [room, session]);
   return (
     <canvas
